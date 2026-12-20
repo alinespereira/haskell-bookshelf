@@ -1,0 +1,9 @@
+.stack-work/
+dist-newstyle/
+*.hi
+*.o
+.hie/
+.ghc.environment.*
+
+# Gerados pelo hpack a partir do package.yaml
+*.cabal
