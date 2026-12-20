@@ -1,0 +1,3 @@
+# Armazenamento via record de funções
+
+O core acessa os dados por records de funções (um por entidade), recebidos como argumento, com implementações em memória, em arquivo JSON e, depois, em Postgres. Consideramos uma typeclass no estilo mtl, uma biblioteca de efeitos (effectful) e um core puro que carrega e salva o acervo inteiro nas bordas. O core puro foi descartado porque, na API multiusuário, requisições simultâneas que carregam e salvam o acervo inteiro perderiam alterações umas das outras. As demais opções foram descartadas porque o record é Haskell simples, sem extensões nem bibliotecas, e troca de implementação só passando outro valor. Se o número de dependências crescer, migrar para uma das alternativas continua possível.
