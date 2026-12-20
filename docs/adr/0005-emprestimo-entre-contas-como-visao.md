@@ -1,0 +1,3 @@
+# Empréstimo entre contas é uma visão do livro do dono
+
+Quando um usuário empresta um livro para um contato ligado a outro usuário, quem pegou emprestado vê o livro do dono em "emprestados a mim", só para leitura. Nenhuma cópia é criada no acervo de quem pegou. Consideramos criar automaticamente um livro "peguei emprestado" no acervo de quem pegou, mas isso exigiria sincronizar dois registros (devolução, edição, exclusão). Com uma única fonte da verdade, só o dono registra a devolução. Ligar um contato a outra conta exige que o outro usuário aceite um convite. Isso entra com a API (v3); na v1, contatos são só nomes.
