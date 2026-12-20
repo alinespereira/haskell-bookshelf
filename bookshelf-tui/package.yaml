@@ -2,22 +2,8 @@ name: bookshelf-tui
 version: 0.1.0.0
 synopsis: Interface de terminal do acervo de livros
 
-language: GHC2021
-
-default-extensions:
-  - OverloadedStrings
-
-ghc-options:
-  - -Wall
-  - -Wcompat
-  - -Widentities
-  - -Wincomplete-record-updates
-  - -Wincomplete-uni-patterns
-  - -Wmissing-deriving-strategies
-  - -Wredundant-constraints
-
-dependencies:
-  - base >= 4.7 && < 5
+defaults:
+  local: ../common.yaml
 
 executables:
   bookshelf:
