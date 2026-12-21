@@ -1,0 +1,17 @@
+name: bookshelf-tui
+version: 0.1.0.0
+synopsis: Interface de terminal do acervo de livros
+
+defaults:
+  local: ../common.yaml
+
+executables:
+  bookshelf:
+    main: Main.hs
+    source-dirs: app
+    ghc-options:
+      - -threaded
+      - -rtsopts
+      - -with-rtsopts=-N
+    dependencies:
+      - bookshelf-core

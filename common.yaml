@@ -1,0 +1,27 @@
+# Configurações compartilhadas por todos os pacotes.
+# Cada package.yaml inclui este arquivo com:
+#
+#   defaults:
+#     local: ../common.yaml
+#
+# O hpack junta as listas daqui com as de cada pacote, então um pacote
+# ainda pode declarar dependências, extensões e opções próprias.
+
+language: GHC2021
+
+default-extensions:
+  - OverloadedStrings
+  - DerivingStrategies
+
+ghc-options:
+  - -Wall
+  - -Wcompat
+  - -Widentities
+  - -Wincomplete-record-updates
+  - -Wincomplete-uni-patterns
+  - -Wmissing-deriving-strategies
+  - -Wredundant-constraints
+
+dependencies:
+  - base >= 4.7 && < 5
+  - text >= 2.1 && < 3

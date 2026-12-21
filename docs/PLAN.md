@@ -74,8 +74,11 @@ bookshelf-api         (v3) API web
 ```
 
 - **Build**: stack, com vários pacotes num `stack.yaml`. O core não pode depender de brick, de banco nem de HTTP, e a separação em pacotes faz o compilador garantir isso.
-- **Repositório**: um record de funções por entidade (livros, estantes, coleções, contatos) ([ADR 0004](adr/0004-repositorio-como-record-de-funcoes.md)). Há três implementações: em memória (testes), arquivo JSON (v1) e Postgres (v2). As consultas recebem a descrição do filtro, para que o Postgres possa executá-las em SQL.
-- **Serviço**: as funções do core recebem o repositório, o usuário e as dependências de efeito, e devolvem `Either` com erros de domínio (livro não encontrado, validação etc.).
+- **Repositório**: um record de funções por entidade (livros, estantes, coleções, contatos) ([ADR 0004](adr/0004-repositorio-como-record-de-funcoes.md)). Há três implementações: em memória (testes), arquivo JSON (v1) e Postgres (v2). Cada implementação oferece um repositório **já restrito a um usuário** (do tipo `UserId -> BookRepo m`), então as funções do repositório não recebem o usuário. As consultas recebem a descrição do filtro, para que o Postgres possa executá-las em SQL.
+- **Serviço**: as funções do core recebem o repositório do usuário e as dependências de efeito, e devolvem `Either` com erros de domínio (livro não encontrado, validação etc.).
+- **Possível duplicado**: é uma consulta separada (`findPossibleDuplicates`). A interface chama essa consulta, pergunta ao usuário e só então chama a criação ou edição, que não checam duplicados. Um cliente que pule a consulta cria sem aviso, o que é aceitável porque a regra é só um aviso.
+- **Comparação de texto**: uma única função de normalização (minúsculas, espaços colapsados, acentos removidos via decomposição NFD com `unicode-transforms`) é usada na busca e no critério de duplicado.
+- **Data de cadastro**: instante em UTC (`UTCTime`), para ordenar corretamente livros cadastrados no mesmo dia; a TUI exibe só a data.
 - **Efeitos injetados**: um relógio (data de cadastro, data sugerida ao iniciar ou terminar uma leitura) e um gerador de UUID ([ADR 0003](adr/0003-uuid-gerado-na-aplicacao.md)) são passados ao serviço. Nos testes, os dois são determinísticos.
 - **Validação**: os campos são newtypes com smart constructors. Um valor de domínio já construído é sempre válido, e as interfaces só convertem texto em domínio através dessas funções.
 - **JSON (v1)**: um arquivo por instalação, no diretório de dados XDG, com campo de versão do formato. A instância de um usuário só é usada por um processo de cada vez.
