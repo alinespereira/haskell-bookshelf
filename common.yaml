@@ -11,6 +11,7 @@ language: GHC2021
 
 default-extensions:
   - OverloadedStrings
+  - DerivingStrategies
 
 ghc-options:
   - -Wall
@@ -23,3 +24,4 @@ ghc-options:
 
 dependencies:
   - base >= 4.7 && < 5
+  - text >= 2.1 && < 3
