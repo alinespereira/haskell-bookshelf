@@ -47,7 +47,8 @@ genValidRating :: Int -> Int -> Gen Int
 genValidRating = genRange
 
 genValidRatingExcept :: Int -> Int -> Int -> Gen Int
-genValidRatingExcept minRating maxRating exclude = elements $ filter (/= exclude) [minRating .. maxRating]
+genValidRatingExcept minRating maxRating exclude =
+  elements $ filter (/= exclude) [minRating .. maxRating]
 
 genInvalidRating :: Int -> Int -> Gen Int
 genInvalidRating minRating maxRating = oneof [genLessThan minRating, genGreaterThan maxRating]
