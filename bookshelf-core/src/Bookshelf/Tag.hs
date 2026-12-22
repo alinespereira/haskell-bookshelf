@@ -1,8 +1,8 @@
 module Bookshelf.Tag
-  ( Tag,
-    TagError (..),
-    mkTag,
-    tagToText,
+  ( Tag
+  , TagError (..)
+  , mkTag
+  , tagToText
   )
 where
 

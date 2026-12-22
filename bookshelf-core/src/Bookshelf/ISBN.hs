@@ -5,11 +5,11 @@
 -- conversão para 13 viram o mesmo valor, e o 'Eq' derivado já basta para
 -- reconhecer o mesmo livro.
 module Bookshelf.ISBN
-  ( ISBN,
-    ISBNError (..),
-    mkIsbn,
-    isbnToText,
-    isbnToIsbn10,
+  ( ISBN
+  , ISBNError (..)
+  , mkIsbn
+  , isbnToText
+  , isbnToIsbn10
   )
 where
 
