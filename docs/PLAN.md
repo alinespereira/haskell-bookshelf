@@ -23,11 +23,11 @@ Tudo pertence a um **usuário**. Na v1 existe um único usuário local fixo, mas
 |-------|-------------|--------|
 | id | sim | UUID gerado na aplicação |
 | usuário | sim | dono do livro |
-| título | sim | não vazio; espaços nas pontas removidos |
-| autores | sim, ≥ 1 | cada um não vazio |
+| título | sim | não vazio; espaços nas pontas removidos e internos reduzidos a um; comparado sem diferenciar maiúsculas |
+| autores | sim, ≥ 1 | cada um segue as regras do título |
 | ISBN | não | dígito verificador validado; ISBN-10 convertido e guardado como ISBN-13 |
 | ano | não | |
-| tags | não | conjunto; minúsculas, espaços internos viram hífen |
+| tags | não | conjunto; cada uma não vazia, em minúsculas; espaços e hifens seguidos viram um hífen só, e os das pontas são removidos |
 | status de leitura | sim | quero ler / lendo / lido / abandonado; padrão: quero ler |
 | nota | não | 1 a 5, do livro (não da leitura) |
 | observações | não | texto livre |

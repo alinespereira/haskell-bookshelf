@@ -6,7 +6,7 @@ module Bookshelf.Tag
   )
 where
 
-import Bookshelf.Text (hyphenate, normalizeNonEmpty)
+import Bookshelf.Text (normalizeNonEmpty, toSlug)
 import Data.Text qualified as T
 
 newtype Tag = Tag T.Text
@@ -17,7 +17,7 @@ newtype TagError
   deriving stock (Eq, Show, Ord)
 
 mkTag :: T.Text -> Either TagError Tag
-mkTag = fmap Tag . normalizeNonEmpty EmptyTag hyphenate
+mkTag = fmap Tag . normalizeNonEmpty EmptyTag toSlug
 
 tagToText :: Tag -> T.Text
 tagToText (Tag t) = t
