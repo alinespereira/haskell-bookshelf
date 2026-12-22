@@ -33,7 +33,8 @@ spec = do
       mkAuthor "José Saramago" `shouldNotBe` mkAuthor "Jose Saramago"
 
     it "compare também ignora maiúsculas" $
-      (compare <$> mkAuthor "Clarice Lispector" <*> mkAuthor "CLARICE LISPECTOR") `shouldBe` Right EQ
+      (compare <$> mkAuthor "Clarice Lispector" <*> mkAuthor "CLARICE LISPECTOR")
+        `shouldBe` Right EQ
 
   describe "propriedades" $ do
     prop "insensível ao caso em ==" $
