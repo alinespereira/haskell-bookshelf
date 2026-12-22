@@ -1,10 +1,10 @@
 module Bookshelf.Rating
-  ( Rating,
-    RatingError (..),
-    mkRating,
-    minRating,
-    maxRating,
-    ratingToInt,
+  ( Rating
+  , RatingError (..)
+  , mkRating
+  , minRating
+  , maxRating
+  , ratingToInt
   )
 where
 

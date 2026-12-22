@@ -1,8 +1,8 @@
 module Bookshelf.Author
-  ( Author,
-    AuthorError (..),
-    mkAuthor,
-    authorToText,
+  ( Author
+  , AuthorError (..)
+  , mkAuthor
+  , authorToText
   )
 where
 

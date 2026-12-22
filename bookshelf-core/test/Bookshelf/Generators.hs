@@ -1,17 +1,17 @@
 module Bookshelf.Generators
-  ( randomizeCase,
-    genWord,
-    genTitleText,
-    genSpaces,
-    genSpacesAndHyphens,
-    genValidRating,
-    genValidRatingExcept,
-    genInvalidRating,
-    genRange,
-    genAtMost,
-    genAtLeast,
-    genLessThan,
-    genGreaterThan,
+  ( randomizeCase
+  , genWord
+  , genTitleText
+  , genSpaces
+  , genSpacesAndHyphens
+  , genValidRating
+  , genValidRatingExcept
+  , genInvalidRating
+  , genRange
+  , genAtMost
+  , genAtLeast
+  , genLessThan
+  , genGreaterThan
   )
 where
 

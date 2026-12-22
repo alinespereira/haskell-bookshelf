@@ -1,5 +1,5 @@
 module Bookshelf.ReadingStatus
-  ( ReadingStatus (..),
+  ( ReadingStatus (..)
   )
 where
 

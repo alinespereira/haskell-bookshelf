@@ -1,9 +1,9 @@
 -- | Funções de texto comuns aos campos validados.
 module Bookshelf.Text
-  ( collapseSpaces,
-    compareIgnoringCase,
-    normalizeNonEmpty,
-    toSlug,
+  ( collapseSpaces
+  , compareIgnoringCase
+  , normalizeNonEmpty
+  , toSlug
   )
 where
 
