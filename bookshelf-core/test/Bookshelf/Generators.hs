@@ -3,6 +3,7 @@ module Bookshelf.Generators
     genWord,
     genTitleText,
     genSpaces,
+    genSpacesAndHyphens,
     genValidRating,
     genValidRatingExcept,
     genInvalidRating,
@@ -38,6 +39,9 @@ genTitleText = T.unwords <$> listOf1 genWord
 
 genSpaces :: Gen T.Text
 genSpaces = T.pack <$> listOf1 (elements " \t\n")
+
+genSpacesAndHyphens :: Gen T.Text
+genSpacesAndHyphens = T.pack <$> listOf1 (elements " \t\n-")
 
 genValidRating :: Int -> Int -> Gen Int
 genValidRating = genRange
