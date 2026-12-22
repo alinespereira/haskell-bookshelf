@@ -2,6 +2,7 @@
 module Bookshelf.Text
   ( collapseSpaces,
     compareIgnoringCase,
+    hyphenate,
     normalizeNonEmpty,
   )
 where
@@ -16,8 +17,9 @@ collapseSpaces = T.unwords . T.words
 compareIgnoringCase :: T.Text -> T.Text -> Ordering
 compareIgnoringCase = compare `on` T.toCaseFold
 
--- | Normaliza o texto e recusa o resultado vazio. O erro recebe o texto
--- original, antes da normalização.
+hyphenate :: T.Text -> T.Text
+hyphenate = T.intercalate "-" . T.words . T.toLower . T.replace "-" " "
+
 normalizeNonEmpty :: (T.Text -> e) -> (T.Text -> T.Text) -> T.Text -> Either e T.Text
 normalizeNonEmpty emptyError normalize t
   | T.null t' = Left $ emptyError t
