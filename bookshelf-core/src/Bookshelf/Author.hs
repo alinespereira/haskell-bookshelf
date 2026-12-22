@@ -6,23 +6,25 @@ module Bookshelf.Author
   )
 where
 
+import Bookshelf.Text (collapseSpaces, compareIgnoringCase, normalizeNonEmpty)
+import Data.Function (on)
 import Data.Text qualified as T
 
 newtype Author = Author T.Text
   deriving stock (Show)
 
 instance Eq Author where
-  (==) = undefined
+  a1 == a2 = compare a1 a2 == EQ
 
 instance Ord Author where
-  compare = undefined
+  compare = compareIgnoringCase `on` authorToText
 
 newtype AuthorError
   = EmptyAuthor T.Text
   deriving stock (Eq, Show, Ord)
 
 mkAuthor :: T.Text -> Either AuthorError Author
-mkAuthor = undefined
+mkAuthor = fmap Author . normalizeNonEmpty EmptyAuthor collapseSpaces
 
 authorToText :: Author -> T.Text
-authorToText = undefined
+authorToText (Author t) = t
