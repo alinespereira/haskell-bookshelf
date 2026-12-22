@@ -1,8 +1,7 @@
 module Bookshelf.TitleSpec (spec) where
 
+import Bookshelf.Generators
 import Bookshelf.Title
-import Data.Char (toLower, toUpper)
-import Data.Either (isLeft)
 import Data.Text qualified as T
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
@@ -30,13 +29,23 @@ spec = do
       titleToText <$> mkTitle "1984" `shouldBe` Right "1984"
 
     it "não aceita texto vazio" $
-      mkTitle "" `shouldSatisfy` isLeft
+      mkTitle "" `shouldBe` Left (EmptyTitle "")
 
     it "não aceita texto somente com espaços" $
-      mkTitle "         " `shouldSatisfy` isLeft
+      mkTitle "         " `shouldBe` Left (EmptyTitle "         ")
 
     it "não aceita texto sem conteúdo" $
-      mkTitle "   \t\r\n\n\n" `shouldSatisfy` isLeft
+      mkTitle "   \t\r\n\n\n" `shouldBe` Left (EmptyTitle "   \t\r\n\n\n")
+
+  describe "Eq e Ord" $ do
+    it "diferencia títulos diferentes" $
+      mkTitle "Duna" `shouldNotBe` mkTitle "Emma"
+
+    it "diferencia acentos" $
+      mkTitle "Época" `shouldNotBe` mkTitle "Epoca"
+
+    it "compare também ignora maiúsculas" $
+      (compare <$> mkTitle "Duna" <*> mkTitle "DUNA") `shouldBe` Right EQ
 
   describe "propriedades" $ do
     prop "insensível ao caso em ==" $
@@ -49,19 +58,3 @@ spec = do
         forAll genSpaces $ \sep ->
           (titleToText <$> mkTitle (T.intercalate sep ws))
             `shouldBe` Right (T.unwords ws)
-
-randomizeCase :: T.Text -> Gen T.Text
-randomizeCase = fmap T.pack . traverse flipCase . T.unpack
-  where
-    flipCase c = elements [toLower c, toUpper c]
-
-genWord :: Gen T.Text
-genWord = T.pack <$> listOf1 (elements letters)
-  where
-    letters = ['a' .. 'z'] ++ ['A' .. 'Z'] ++ "áâãàçéêíóôõúÁÂÃÀÇÉÊÍÓÔÕÚ"
-
-genTitleText :: Gen T.Text
-genTitleText = T.unwords <$> listOf1 genWord
-
-genSpaces :: Gen T.Text
-genSpaces = T.pack <$> listOf1 (elements " \t\n")

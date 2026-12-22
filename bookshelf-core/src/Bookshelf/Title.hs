@@ -1,5 +1,6 @@
 module Bookshelf.Title
   ( Title,
+    TitleError (..),
     mkTitle,
     titleToText,
   )
