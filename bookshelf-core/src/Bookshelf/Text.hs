@@ -2,8 +2,8 @@
 module Bookshelf.Text
   ( collapseSpaces
   , compareIgnoringCase
-  , hyphenate
   , normalizeNonEmpty
+  , toSlug
   )
 where
 
@@ -17,8 +17,8 @@ collapseSpaces = T.unwords . T.words
 compareIgnoringCase :: T.Text -> T.Text -> Ordering
 compareIgnoringCase = compare `on` T.toCaseFold
 
-hyphenate :: T.Text -> T.Text
-hyphenate = T.intercalate "-" . T.words . T.toLower . T.replace "-" " "
+toSlug :: T.Text -> T.Text
+toSlug = T.intercalate "-" . T.words . T.toLower . T.replace "-" " "
 
 normalizeNonEmpty :: (T.Text -> e) -> (T.Text -> T.Text) -> T.Text -> Either e T.Text
 normalizeNonEmpty emptyError normalize t

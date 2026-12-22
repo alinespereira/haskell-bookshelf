@@ -35,7 +35,6 @@ spec = do
     it "diferencia acentos" $
       mkTag "ficção" `shouldNotBe` mkTag "ficcao"
 
-  -- Regra ainda a confirmar: o docs/PLAN.md só fala de espaços internos.
   describe "hifens seguidos e nas pontas" $ do
     it "reduz espaços e hifens seguidos a um hífen só" $ do
       tagToText <$> mkTag "sci - fi" `shouldBe` Right "sci-fi"
