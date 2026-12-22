@@ -10,31 +10,30 @@ spec :: Spec
 spec = do
   describe "mkRating" $ do
     it "cria uma nota válida dentro do intervalo" $
-      ratingToInt <$> mkRating 4 `shouldBe` Right 4
+      ratingToInt <$> mkRating maxRating `shouldBe` Right maxRating
 
     it "cria uma nota inválida fora do intervalo" $
-      ratingToInt <$> mkRating 0 `shouldBe` Left (RatingOutsideRange (0, (minRating, maxRating)))
+      ratingToInt <$> mkRating (minRating - 1) `shouldBe` Left (RatingOutsideRange (minRating - 1, (minRating, maxRating)))
 
-    it "aceita as notas de 1 a 5" $
-      traverse (fmap ratingToInt . mkRating) [1 .. 5] `shouldBe` Right [1 .. 5]
+    it "aceita todas as notas do intervalo" $
+      traverse (fmap ratingToInt . mkRating) [minRating .. maxRating] `shouldBe` Right [minRating .. maxRating]
 
-    it "recusa os vizinhos do intervalo e negativos" $ do
-      mkRating 0 `shouldBe` Left (RatingOutsideRange (0, (1, 5)))
-      mkRating 6 `shouldBe` Left (RatingOutsideRange (6, (1, 5)))
-      mkRating (-1) `shouldBe` Left (RatingOutsideRange (-1, (1, 5)))
+    it "recusa os vizinhos do intervalo" $ do
+      mkRating (minRating - 1) `shouldBe` Left (RatingOutsideRange (minRating - 1, (minRating, maxRating)))
+      mkRating (maxRating + 1) `shouldBe` Left (RatingOutsideRange (maxRating + 1, (minRating, maxRating)))
 
   describe "Eq e Ord" $ do
     it "(/=) compara corretamente notas diferentes" $
-      (/=) <$> mkRating 1 <*> mkRating 4 `shouldBe` Right True
+      (/=) <$> mkRating minRating <*> mkRating maxRating `shouldBe` Right True
 
     it "(==) compara corretamente notas iguais" $
-      (==) <$> mkRating 4 <*> mkRating 4 `shouldBe` Right True
+      (==) <$> mkRating maxRating <*> mkRating maxRating `shouldBe` Right True
 
     it "(compare) compara corretamente notas diferentes" $
-      compare <$> mkRating 1 <*> mkRating 4 `shouldBe` Right LT
+      compare <$> mkRating minRating <*> mkRating maxRating `shouldBe` Right LT
 
     it "(compare) compara corretamente notas iguais" $
-      compare <$> mkRating 4 <*> mkRating 4 `shouldBe` Right EQ
+      compare <$> mkRating maxRating <*> mkRating maxRating `shouldBe` Right EQ
 
   describe "propriedades" $ do
     prop "notas válidas" $
