@@ -1,8 +1,8 @@
 module Bookshelf.Title
-  ( Title,
-    TitleError (..),
-    mkTitle,
-    titleToText,
+  ( Title
+  , TitleError (..)
+  , mkTitle
+  , titleToText
   )
 where
 
