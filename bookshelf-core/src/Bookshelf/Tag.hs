@@ -6,6 +6,7 @@ module Bookshelf.Tag
   )
 where
 
+import Bookshelf.Text (normalizeNonEmpty)
 import Data.Text qualified as T
 
 newtype Tag = Tag T.Text
@@ -16,7 +17,7 @@ newtype TagError
   deriving stock (Eq, Show, Ord)
 
 mkTag :: T.Text -> Either TagError Tag
-mkTag = undefined
+mkTag = fmap Tag . normalizeNonEmpty EmptyTag (T.intercalate "-" . T.words . T.toLower . T.replace "-" " ")
 
 tagToText :: Tag -> T.Text
-tagToText = undefined
+tagToText (Tag t) = t
