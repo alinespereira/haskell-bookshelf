@@ -1,0 +1,26 @@
+# Estilo do Fourmolu, usado pelo HLS e pela linha de comando.
+#
+# É o estilo do Ormolu, com uma diferença: as vírgulas ficam no início da
+# linha. O Ormolu não aceita configuração de estilo, por isso o Fourmolu.
+# Opções: https://fourmolu.github.io/config/
+
+# Vírgulas no início da linha
+comma-style: leading
+import-export-style: leading
+
+# Igual ao Ormolu (os padrões do Fourmolu são outros)
+indentation: 2
+column-limit: none
+function-arrows: trailing
+import-grouping: legacy
+indent-wheres: true
+record-brace-space: true
+newlines-between-decls: 1
+haddock-style: single-line
+let-style: inline
+in-style: right-align
+single-constraint-parens: always
+single-deriving-parens: always
+trailing-section-operators: true
+unicode: never
+respectful: false
