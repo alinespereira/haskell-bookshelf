@@ -26,5 +26,7 @@ tests:
       - random >=1.2 && < 2
       - hspec
       - QuickCheck
+      - time
+      - uuid-types
     build-tools:
       - hspec-discover
