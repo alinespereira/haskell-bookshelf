@@ -7,6 +7,10 @@ defaults:
 
 library:
   source-dirs: src
+  dependencies:
+    - containers
+    - time
+    - uuid-types
 
 tests:
   bookshelf-core-test:
@@ -18,6 +22,7 @@ tests:
       - -with-rtsopts=-N
     dependencies:
       - bookshelf-core
+      - containers
       - random >=1.2 && < 2
       - hspec
       - QuickCheck

@@ -4,6 +4,11 @@ module Bookshelf.Generators
   , genTitleText
   , genSpaces
   , genSpacesAndHyphens
+  , genTitle
+  , genAuthor
+  , genSameAuthor
+  , genDistinctAuthors
+  , genAuthors
   , genValidRating
   , genValidRatingExcept
   , genInvalidRating
@@ -15,8 +20,12 @@ module Bookshelf.Generators
   )
 where
 
+import Bookshelf.Author
+import Bookshelf.Authors
+import Bookshelf.Title
 import Data.Char (toLower, toUpper)
 import Data.Kind (Constraint, Type)
+import Data.List (nub)
 import Data.Text qualified as T
 import System.Random (Random)
 import Test.QuickCheck
@@ -42,6 +51,27 @@ genSpaces = T.pack <$> listOf1 (elements " \t\n")
 
 genSpacesAndHyphens :: Gen T.Text
 genSpacesAndHyphens = T.pack <$> listOf1 (elements " \t\n-")
+
+genTitle :: Gen Title
+genTitle = valid . mkTitle <$> genTitleText
+
+genAuthor :: Gen Author
+genAuthor = valid . mkAuthor <$> genTitleText
+
+-- | O mesmo autor, com outra combinação de maiúsculas e minúsculas.
+genSameAuthor :: Author -> Gen Author
+genSameAuthor = fmap (valid . mkAuthor) . randomizeCase . authorToText
+
+-- | Poucos autores com nomes curtos, para os testes não ficarem lentos.
+genDistinctAuthors :: Gen [Author]
+genDistinctAuthors = nub <$> resize 5 (listOf1 genAuthor)
+
+genAuthors :: Gen Authors
+genAuthors = valid . mkAuthors <$> genDistinctAuthors
+
+-- | Extrai o valor que o gerador já garante ser válido.
+valid :: (Show e) => Either e a -> a
+valid = either (error . show) id
 
 genValidRating :: Int -> Int -> Gen Int
 genValidRating = genRange
