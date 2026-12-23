@@ -26,4 +26,4 @@ mkAuthors authors =
     f acc author = if author `notElem` acc then author : acc else acc
 
 authorsToNonEmpty :: Authors -> NonEmpty Author
-authorsToNonEmpty = undefined
+authorsToNonEmpty (Authors as) = as
