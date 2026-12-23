@@ -24,7 +24,7 @@ Tudo pertence a um **usuário**. Na v1 existe um único usuário local fixo, mas
 | id | sim | UUID gerado na aplicação |
 | usuário | sim | dono do livro |
 | título | sim | não vazio; espaços nas pontas removidos e internos reduzidos a um; comparado sem diferenciar maiúsculas |
-| autores | sim, ≥ 1 | cada um segue as regras do título |
+| autores | sim, ≥ 1 | cada um segue as regras do título; a ordem é mantida, e um autor repetido fica só na primeira vez, com a grafia dela |
 | ISBN | não | dígito verificador validado; ISBN-10 convertido e guardado como ISBN-13 |
 | ano | não | |
 | tags | não | conjunto; cada uma não vazia, em minúsculas; espaços e hifens seguidos viram um hífen só, e os das pontas são removidos |

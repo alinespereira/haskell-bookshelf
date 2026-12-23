@@ -19,7 +19,6 @@ spec = do
       forAll genDistinctAuthors $ \as ->
         toTexts <$> mkAuthors as `shouldBe` Right (authorToText <$> as)
 
-  -- Regra ainda a confirmar: o docs/PLAN.md não fala de autores repetidos.
   describe "autores repetidos" $ do
     prop "ficam só na primeira vez, com a grafia dela" $
       forAll genDistinctAuthors $ \as ->
