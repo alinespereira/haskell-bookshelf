@@ -9,6 +9,13 @@ module Bookshelf.Generators
   , genSameAuthor
   , genDistinctAuthors
   , genAuthors
+  , genBookId
+  , genUserId
+  , genTwoUsers
+  , genBookData
+  , genBook
+  , genBookNotIn
+  , genBooks
   , genValidRating
   , genValidRatingExcept
   , genInvalidRating
@@ -22,11 +29,23 @@ where
 
 import Bookshelf.Author
 import Bookshelf.Authors
+import Bookshelf.Book
+import Bookshelf.ISBN
+import Bookshelf.Id
+import Bookshelf.Rating (Rating, mkRating)
+import Bookshelf.Rating qualified as Rating
+import Bookshelf.Tag
 import Bookshelf.Title
 import Data.Char (toLower, toUpper)
+import Data.Either (rights)
+import Data.Function (on)
 import Data.Kind (Constraint, Type)
-import Data.List (nub)
+import Data.List (nub, nubBy)
+import Data.Set qualified as S
 import Data.Text qualified as T
+import Data.Time (Day (ModifiedJulianDay), UTCTime (UTCTime), secondsToDiffTime)
+import Data.UUID.Types (UUID)
+import Data.UUID.Types qualified as UUID
 import System.Random (Random)
 import Test.QuickCheck
 
@@ -68,6 +87,65 @@ genDistinctAuthors = nub <$> resize 5 (listOf1 genAuthor)
 
 genAuthors :: Gen Authors
 genAuthors = valid . mkAuthors <$> genDistinctAuthors
+
+genUuid :: Gen UUID
+genUuid = UUID.fromWords <$> chooseAny <*> chooseAny <*> chooseAny <*> chooseAny
+
+genBookId :: Gen BookId
+genBookId = BookId <$> genUuid
+
+genUserId :: Gen UserId
+genUserId = UserId <$> genUuid
+
+genTwoUsers :: Gen (UserId, UserId)
+genTwoUsers = ((,) <$> genUserId <*> genUserId) `suchThat` uncurry (/=)
+
+genIsbn :: Gen ISBN
+genIsbn = do
+  prefix <- elements ["978", "979"]
+  body <- T.pack <$> vectorOf 9 (elements ['0' .. '9'])
+  -- Só um dos dez dígitos verificadores é válido.
+  elements $ rights [mkIsbn (prefix <> body <> T.singleton d) | d <- ['0' .. '9']]
+
+genTag :: Gen Tag
+genTag = valid . mkTag <$> genWord
+
+genRating :: Gen Rating
+genRating = valid . mkRating <$> genValidRating Rating.minRating Rating.maxRating
+
+genUtcTime :: Gen UTCTime
+genUtcTime =
+  UTCTime
+    <$> (ModifiedJulianDay <$> genRange 50000 70000)
+    <*> (secondsToDiffTime <$> genRange 0 86399)
+
+-- | Dados com os campos opcionais ora vazios, ora preenchidos. Os textos são
+-- curtos, para os testes não ficarem lentos.
+genBookData :: Gen BookData
+genBookData =
+  resize 5 $
+    BookData
+      <$> genTitle
+      <*> genAuthors
+      <*> genMaybe genIsbn
+      <*> genMaybe (genRange 1450 2100)
+      <*> (S.fromList <$> listOf genTag)
+      <*> elements [minBound .. maxBound]
+      <*> genMaybe genRating
+      <*> genMaybe genTitleText
+  where
+    genMaybe g = oneof [pure Nothing, Just <$> g]
+
+genBook :: UserId -> Gen Book
+genBook owner = Book <$> genBookId <*> pure owner <*> genUtcTime <*> genBookData
+
+-- | Um livro com id diferente dos ids destes.
+genBookNotIn :: [Book] -> UserId -> Gen Book
+genBookNotIn books owner = genBook owner `suchThat` ((`notElem` map bookId books) . bookId)
+
+-- | De zero a cinco livros do usuário, com ids distintos.
+genBooks :: UserId -> Gen [Book]
+genBooks owner = nubBy ((==) `on` bookId) <$> resize 5 (listOf (genBook owner))
 
 -- | Extrai o valor que o gerador já garante ser válido.
 valid :: (Show e) => Either e a -> a
