@@ -2,7 +2,11 @@
 --
 -- O nome não termina em @Spec@ para o hspec-discover não tentar rodá-la
 -- sozinha: cada implementação tem o seu @Spec@, que chama 'bookRepoTests'.
-module Bookshelf.BookRepoTests (bookRepoTests) where
+module Bookshelf.BookRepoTests
+  ( bookRepoTests
+  , shouldContainExactly
+  )
+where
 
 import Bookshelf.Book
 import Bookshelf.BookRepo
@@ -14,24 +18,27 @@ import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
 import Test.QuickCheck
 
--- | Recebe a ação que cria um armazenamento vazio. Cada caso cria o seu.
-bookRepoTests :: IO (UserId -> BookRepo IO) -> Spec
-bookRepoTests newRepo = do
+-- | Recebe a função que cria um armazenamento vazio, roda um teste com ele e
+-- limpa o que for preciso no fim. Cada caso usa o seu armazenamento.
+bookRepoTests :: (((UserId -> BookRepo IO) -> IO ()) -> IO ()) -> Spec
+bookRepoTests withRepo = do
   describe "armazenamento vazio" $
     prop "não tem livros" $
       forAll genUserId $ \user ->
-        forAll genBookId $ \bid -> do
-          repo <- ($ user) <$> newRepo
-          listBooks repo `shouldReturn` []
-          findBook repo bid `shouldReturn` Nothing
+        forAll genBookId $ \bid ->
+          withRepo $ \repoFor -> do
+            let repo = repoFor user
+            listBooks repo `shouldReturn` []
+            findBook repo bid `shouldReturn` Nothing
 
   describe "saveBook" $ do
     prop "guarda cada livro com todos os seus dados" $
       forAll genUserId $ \user ->
-        forAll (genBooks user) $ \books -> do
-          repo <- ($ user) <$> newRepo
-          for_ books (saveBook repo)
-          repo `shouldContainExactly` books
+        forAll (genBooks user) $ \books ->
+          withRepo $ \repoFor -> do
+            let repo = repoFor user
+            for_ books (saveBook repo)
+            repo `shouldContainExactly` books
 
     prop "substitui o livro que tem o mesmo id e mantém os outros" $
       forAll genUserId $ \user ->
@@ -39,51 +46,54 @@ bookRepoTests newRepo = do
           forAll (genBookNotIn others user) $ \book ->
             forAll genBookData $ \newData -> do
               let edited = book {bookData = newData}
-              repo <- ($ user) <$> newRepo
-              for_ (book : others) (saveBook repo)
-              saveBook repo edited
-              repo `shouldContainExactly` (edited : others)
+              withRepo $ \repoFor -> do
+                let repo = repoFor user
+                for_ (book : others) (saveBook repo)
+                saveBook repo edited
+                repo `shouldContainExactly` (edited : others)
 
   describe "deleteBook" $ do
     prop "apaga só o livro com aquele id" $
       forAll genUserId $ \user ->
         forAll (genBooks user) $ \others ->
-          forAll (genBookNotIn others user) $ \book -> do
-            repo <- ($ user) <$> newRepo
-            for_ (book : others) (saveBook repo)
-            deleteBook repo (bookId book)
-            findBook repo (bookId book) `shouldReturn` Nothing
-            repo `shouldContainExactly` others
+          forAll (genBookNotIn others user) $ \book ->
+            withRepo $ \repoFor -> do
+              let repo = repoFor user
+              for_ (book : others) (saveBook repo)
+              deleteBook repo (bookId book)
+              findBook repo (bookId book) `shouldReturn` Nothing
+              repo `shouldContainExactly` others
 
     prop "não faz nada se o livro não existe" $
       forAll genUserId $ \user ->
         forAll (genBooks user) $ \books ->
-          forAll (genBookNotIn books user) $ \missing -> do
-            repo <- ($ user) <$> newRepo
-            for_ books (saveBook repo)
-            deleteBook repo (bookId missing)
-            repo `shouldContainExactly` books
+          forAll (genBookNotIn books user) $ \missing ->
+            withRepo $ \repoFor -> do
+              let repo = repoFor user
+              for_ books (saveBook repo)
+              deleteBook repo (bookId missing)
+              repo `shouldContainExactly` books
 
   describe "usuários" $ do
     prop "o repositório de um usuário não vê nem apaga os livros de outro" $
       forAll genTwoUsers $ \(user, other) ->
         forAll (genBooks other) $ \otherBooks ->
-          forAll (genBookNotIn otherBooks user) $ \book -> do
-            repoFor <- newRepo
-            for_ otherBooks (saveBook (repoFor other))
-            saveBook (repoFor user) book
-            repoFor user `shouldContainExactly` [book]
-            for_ otherBooks $ \b -> do
-              findBook (repoFor user) (bookId b) `shouldReturn` Nothing
-              deleteBook (repoFor user) (bookId b)
-            repoFor other `shouldContainExactly` otherBooks
+          forAll (genBookNotIn otherBooks user) $ \book ->
+            withRepo $ \repoFor -> do
+              for_ otherBooks (saveBook (repoFor other))
+              saveBook (repoFor user) book
+              repoFor user `shouldContainExactly` [book]
+              for_ otherBooks $ \b -> do
+                findBook (repoFor user) (bookId b) `shouldReturn` Nothing
+                deleteBook (repoFor user) (bookId b)
+              repoFor other `shouldContainExactly` otherBooks
 
     prop "os repositórios do mesmo usuário compartilham os livros" $
       forAll genUserId $ \user ->
-        forAll (genBook user) $ \book -> do
-          repoFor <- newRepo
-          saveBook (repoFor user) book
-          repoFor user `shouldContainExactly` [book]
+        forAll (genBook user) $ \book ->
+          withRepo $ \repoFor -> do
+            saveBook (repoFor user) book
+            repoFor user `shouldContainExactly` [book]
 
 -- | O repositório tem estes livros e nenhum outro, tanto em 'listBooks' (sem
 -- olhar a ordem) quanto em 'findBook'.

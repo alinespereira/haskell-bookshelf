@@ -8,7 +8,10 @@ defaults:
 library:
   source-dirs: src
   dependencies:
+    - aeson
+    - bytestring
     - containers
+    - directory
     - time
     - uuid-types
 
@@ -22,10 +25,14 @@ tests:
       - -with-rtsopts=-N
     dependencies:
       - bookshelf-core
+      - aeson
+      - bytestring
       - containers
+      - filepath
       - random >=1.2 && < 2
       - hspec
       - QuickCheck
+      - temporary
       - time
       - uuid-types
     build-tools:

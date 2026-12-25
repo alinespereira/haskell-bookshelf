@@ -5,4 +5,4 @@ import Bookshelf.BookRepoTests
 import Test.Hspec
 
 spec :: Spec
-spec = bookRepoTests newMemoryBookRepo
+spec = bookRepoTests (newMemoryBookRepo >>=)
