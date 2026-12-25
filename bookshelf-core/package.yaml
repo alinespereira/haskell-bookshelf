@@ -22,7 +22,7 @@ tests:
       - -with-rtsopts=-N
     dependencies:
       - bookshelf-core
-      - containers
+      - containers >=0.8.1 && < 1
       - random >=1.2 && < 2
       - hspec
       - QuickCheck
