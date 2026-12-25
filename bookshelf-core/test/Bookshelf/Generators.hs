@@ -16,6 +16,7 @@ module Bookshelf.Generators
   , genBook
   , genBookNotIn
   , genBooks
+  , valid
   , genValidRating
   , genValidRatingExcept
   , genInvalidRating
