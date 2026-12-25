@@ -45,7 +45,4 @@ memorySaveBook book userId store =
     Just userStore -> Map.insert userId (Map.insert (bookId book) book userStore) store
 
 memoryDeleteBook :: BookId -> UserId -> Store -> Store
-memoryDeleteBook bookId userId store =
-  case Map.lookup userId store of
-    Nothing -> store
-    Just userStore -> Map.insert userId (Map.filterKeys (/= bookId) userStore) store
+memoryDeleteBook bookId = Map.adjust (Map.delete bookId)
