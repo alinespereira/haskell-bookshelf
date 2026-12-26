@@ -13,6 +13,7 @@ library:
     - containers
     - directory
     - time
+    - unicode-transforms
     - uuid-types
 
 tests:
