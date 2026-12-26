@@ -1,1 +1,11 @@
+-- | Domínio, regras e repositórios do acervo de livros.
+--
+-- Este módulo não exporta nada; ele só apresenta os outros:
+--
+-- * "Bookshelf.Book": o livro e os seus dados. Cada campo validado tem o seu
+--   módulo, como "Bookshelf.Title", "Bookshelf.ISBN" e "Bookshelf.Tag".
+-- * "Bookshelf.BookService": as operações que as interfaces usam.
+-- * "Bookshelf.BookRepo": o acesso aos livros guardados, com implementações em
+--   memória ("Bookshelf.BookRepo.Memory") e em arquivo JSON
+--   ("Bookshelf.BookRepo.JSON").
 module Bookshelf () where

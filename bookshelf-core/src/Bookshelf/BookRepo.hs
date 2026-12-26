@@ -14,6 +14,7 @@ import Bookshelf.Id (BookId)
 -- recebem o usuário e nunca enxergam os livros de outro.
 data BookRepo m = BookRepo
   { findBook :: BookId -> m (Maybe Book)
+  -- ^ O livro com este id, ou 'Nothing' se o usuário não tem esse livro.
   , listBooks :: m [Book]
   -- ^ Todos os livros do usuário, em qualquer ordem.
   , saveBook :: Book -> m ()

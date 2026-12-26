@@ -1,3 +1,4 @@
+-- | O livro do acervo e os seus dados.
 module Bookshelf.Book
   ( Book (..)
   , BookData (..)

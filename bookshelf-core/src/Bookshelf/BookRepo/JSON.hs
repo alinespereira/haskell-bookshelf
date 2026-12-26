@@ -29,12 +29,13 @@ instance Exception InvalidBookFile
 -- | Abre o arquivo e devolve o repositório de cada usuário.
 --
 -- Se o arquivo não existe, começa sem livros; a pasta dele já deve existir. Se
--- o conteúdo é inválido, lança 'InvalidBookFile' já ao abrir e não mexe no
+-- o conteúdo é inválido, lança t'InvalidBookFile' já ao abrir e não mexe no
 -- arquivo.
 --
--- Quando 'saveBook' ou 'deleteBook' termina, a mudança já está no arquivo. Para
--- uma queda no meio da gravação não estragar os dados, grave em um arquivo
--- temporário na mesma pasta e troque com 'System.Directory.renameFile'.
+-- Quando 'saveBook' ou 'deleteBook' termina, a mudança já está no arquivo. A
+-- gravação passa por um arquivo temporário na mesma pasta (o mesmo caminho com
+-- @.tmp@ no fim), que depois substitui o original. Assim, se o programa parar no
+-- meio da gravação, o arquivo original continua inteiro.
 --
 -- Só um processo usa o arquivo de cada vez (veja docs/PLAN.md).
 newJsonBookRepo :: FilePath -> IO (UserId -> BookRepo IO)
@@ -42,6 +43,8 @@ newJsonBookRepo path = do
   store <- newMVar =<< loadStore path
   pure (jsonBookRepo path store)
 
+-- | O repositório de um usuário. O 'MVar' guarda os livros de todos os usuários e
+-- deixa passar uma gravação de cada vez.
 jsonBookRepo :: FilePath -> MVar Store -> UserId -> BookRepo IO
 jsonBookRepo path store userId =
   BookRepo
@@ -57,6 +60,7 @@ jsonBookRepo path store userId =
       _ <- writeStore p s'
       pure s'
 
+-- | Lê o arquivo. Sem arquivo, devolve um 'Store' vazio.
 loadStore :: FilePath -> IO Store
 loadStore path = do
   result <- tryJust (guard . isDoesNotExistError) (BS.readFile path)
@@ -68,6 +72,7 @@ loadStore path = do
         (pure . storeFromBooks)
         (decodeBooks content)
 
+-- | Grava todos os livros em um arquivo temporário e o põe no lugar do original.
 writeStore :: FilePath -> Store -> IO ()
 writeStore path store = do
   let tmp = path <> ".tmp"

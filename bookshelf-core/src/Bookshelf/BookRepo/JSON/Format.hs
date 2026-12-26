@@ -94,6 +94,7 @@ withoutPrefix prefix =
     lowerFirst (c : cs) = toLower c : cs
     lowerFirst [] = []
 
+-- | A versão do formato que este módulo grava, e a única que ele lê.
 currentVersion :: Int
 currentVersion = 1
 
@@ -114,6 +115,7 @@ decodeBooks content = do
     then rejectRepeatedIds =<< traverse fromBookJson (fileBooks file)
     else Left ("versão desconhecida: " <> show (fileVersion file))
 
+-- | Recusa a lista se algum dono tem dois livros com o mesmo id.
 rejectRepeatedIds :: [Book] -> Either String [Book]
 rejectRepeatedIds books =
   case Map.keys (Map.filter (> 1) counts) of
@@ -138,6 +140,7 @@ toBookJson (Book (BookId bid) (UserId owner) createdAt book) =
     , jsonNotes = bookNotes book
     }
 
+-- | Valida cada campo. Para no primeiro erro.
 fromBookJson :: BookJson -> Either String Book
 fromBookJson book = do
   title <- first show (mkTitle (jsonTitle book))
