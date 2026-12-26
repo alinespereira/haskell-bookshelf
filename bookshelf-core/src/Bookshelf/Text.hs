@@ -15,6 +15,7 @@ import Data.Text qualified as T
 collapseSpaces :: T.Text -> T.Text
 collapseSpaces = T.unwords . T.words
 
+-- | Compara dois textos sem diferenciar maiúsculas. Os acentos contam.
 compareIgnoringCase :: T.Text -> T.Text -> Ordering
 compareIgnoringCase = compare `on` T.toCaseFold
 
@@ -28,9 +29,13 @@ compareIgnoringCase = compare `on` T.toCaseFold
 normalizeForComparison :: T.Text -> T.Text
 normalizeForComparison = undefined
 
+-- | Põe o texto em minúsculas e troca cada sequência de espaços e hifens por um
+-- hífen só, sem hifens nas pontas. Os acentos ficam.
 toSlug :: T.Text -> T.Text
 toSlug = T.intercalate "-" . T.words . T.toLower . T.replace "-" " "
 
+-- | Normaliza o texto e recusa o resultado vazio. O erro recebe o texto
+-- original, antes da normalização.
 normalizeNonEmpty :: (T.Text -> e) -> (T.Text -> T.Text) -> T.Text -> Either e T.Text
 normalizeNonEmpty emptyError normalize t
   | T.null t' = Left $ emptyError t

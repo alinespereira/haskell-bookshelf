@@ -10,8 +10,10 @@ where
 
 import Data.UUID.Types (UUID)
 
+-- | O identificador de um livro.
 newtype BookId = BookId UUID
   deriving stock (Show, Eq, Ord)
 
+-- | O identificador de um usuário, o dono de um acervo.
 newtype UserId = UserId UUID
   deriving stock (Show, Eq, Ord)

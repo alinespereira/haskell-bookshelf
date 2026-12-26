@@ -21,16 +21,19 @@ import Data.UUID.Types (UUID)
 -- | O relógio e o gerador de UUID. Nos testes, os dois são determinísticos.
 data Effects m = Effects
   { currentTime :: m UTCTime
+  -- ^ O instante atual.
   , generateUuid :: m UUID
+  -- ^ Um UUID novo a cada chamada.
   }
 
+-- | Por que uma operação sobre um livro falhou.
 newtype BookError
   = -- | O usuário não tem um livro com este id.
     BookNotFound BookId
   deriving stock (Show, Eq)
 
 -- | Cria um livro do usuário e devolve o livro criado, com o id e a data de
--- cadastro vindos de 'Effects'.
+-- cadastro vindos de t'Effects'.
 --
 -- Recebe a função que dá o repositório de cada usuário, e não o repositório já
 -- pronto, para o dono do livro ser sempre o usuário do repositório.

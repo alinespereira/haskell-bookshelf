@@ -19,6 +19,7 @@ newMemoryBookRepo = do
   store <- newIORef Map.empty
   pure (memoryBookRepo store)
 
+-- | O repositório de um usuário, sobre o armazenamento de todos.
 memoryBookRepo :: IORef Store -> UserId -> BookRepo IO
 memoryBookRepo store userId =
   BookRepo

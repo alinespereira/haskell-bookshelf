@@ -18,8 +18,8 @@ import Data.Text qualified as T
 
 -- | Os 13 dígitos de um ISBN-13 válido, sem hífens nem espaços.
 --
--- O construtor não é exportado: a única forma de obter um 'ISBN' é
--- 'mkIsbn' (o /smart constructor/), então todo 'ISBN' é válido.
+-- O construtor não é exportado: a única forma de obter um t'ISBN' é
+-- 'mkIsbn' (o /smart constructor/), então todo t'ISBN' é válido.
 newtype ISBN = ISBN T.Text
   deriving stock (Show, Eq, Ord)
 
