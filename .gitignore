@@ -7,3 +7,6 @@ dist-newstyle/
 
 # Gerados pelo hpack a partir do package.yaml
 *.cabal
+
+# Gerada pelo Haddock com `make docs`
+docs/haddock/

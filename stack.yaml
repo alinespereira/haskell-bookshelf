@@ -3,3 +3,8 @@ snapshot: lts-24.73
 packages:
   - bookshelf-core
   - bookshelf-tui
+
+# O `stack haddock` gera só a documentação dos nossos pacotes. Gerar também a
+# das dependências obrigaria a recompilar todas elas.
+build:
+  haddock-deps: false

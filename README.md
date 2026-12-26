@@ -28,3 +28,15 @@ stack test
 ```bash
 stack run bookshelf
 ```
+
+```bash
+make docs
+```
+
+Gera a documentação do código em HTML, em `docs/haddock`.
+
+```bash
+make serve
+```
+
+Gera a documentação e a serve em <http://localhost:8000>. Para usar outra porta: `make serve PORT=9000`.
