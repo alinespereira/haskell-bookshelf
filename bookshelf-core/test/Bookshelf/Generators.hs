@@ -12,7 +12,9 @@ module Bookshelf.Generators
   , genBookId
   , genUserId
   , genTwoUsers
+  , genIsbn
   , genBookData
+  , genBookPatch
   , genBook
   , genBookNotIn
   , genBooks
@@ -31,6 +33,7 @@ where
 import Bookshelf.Author
 import Bookshelf.Authors
 import Bookshelf.Book
+import Bookshelf.BookPatch
 import Bookshelf.ISBN
 import Bookshelf.Id
 import Bookshelf.Rating (Rating, mkRating)
@@ -136,6 +139,22 @@ genBookData =
       <*> genMaybe genTitleText
   where
     genMaybe g = oneof [pure Nothing, Just <$> g]
+
+-- | Uma edição em que cada campo ora muda, ora fica como está.
+genBookPatch :: Gen BookPatch
+genBookPatch = do
+  new <- genBookData
+  BookPatch
+    <$> genChange (bookTitle new)
+    <*> genChange (bookAuthors new)
+    <*> genChange (bookIsbn new)
+    <*> genChange (bookYear new)
+    <*> genChange (bookTags new)
+    <*> genChange (bookReadingStatus new)
+    <*> genChange (bookRating new)
+    <*> genChange (bookNotes new)
+  where
+    genChange value = elements [Keep, Replace value]
 
 genBook :: UserId -> Gen Book
 genBook owner = Book <$> genBookId <*> pure owner <*> genUtcTime <*> genBookData
