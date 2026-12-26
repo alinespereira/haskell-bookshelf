@@ -42,6 +42,7 @@ import Data.Bifunctor (first)
 import Data.ByteString (ByteString, toStrict)
 import Data.Char (toLower)
 import Data.List.NonEmpty qualified as NE
+import Data.Map qualified as Map
 import Data.Set qualified as S
 import Data.Text qualified as T
 import Data.Time (UTCTime)
@@ -104,13 +105,22 @@ encodeBooks books =
 -- | Os livros de um arquivo, ou uma mensagem que diz por que ele é inválido.
 --
 -- Cada campo passa pelo seu smart constructor, então um arquivo editado à mão
--- não cria um livro inválido. Uma versão diferente de 1 também é recusada.
+-- não cria um livro inválido. Uma versão diferente de 1 também é recusada, e
+-- um id repetido para o mesmo dono também: só um dos livros seria mantido.
 decodeBooks :: ByteString -> Either String [Book]
 decodeBooks content = do
   file <- eitherDecodeStrict content
   if fileVersion file == currentVersion
-    then traverse fromBookJson (fileBooks file)
+    then rejectRepeatedIds =<< traverse fromBookJson (fileBooks file)
     else Left ("versão desconhecida: " <> show (fileVersion file))
+
+rejectRepeatedIds :: [Book] -> Either String [Book]
+rejectRepeatedIds books =
+  case Map.keys (Map.filter (> 1) counts) of
+    [] -> Right books
+    repeated -> Left ("ids repetidos: " <> show [bid | (_, BookId bid) <- repeated])
+  where
+    counts = Map.fromListWith (+) [((bookOwner b, bookId b), 1 :: Int) | b <- books]
 
 toBookJson :: Book -> BookJson
 toBookJson (Book (BookId bid) (UserId owner) createdAt book) =

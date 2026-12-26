@@ -12,7 +12,6 @@ language: GHC2021
 default-extensions:
   - OverloadedStrings
   - DerivingStrategies
-  - DeriveGeneric
 
 ghc-options:
   - -Wall

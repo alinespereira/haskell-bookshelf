@@ -56,6 +56,10 @@ spec = do
     it "recusa outra versão do formato" $
       decodeBooks (toBytes (file 2 [duneFields])) `shouldSatisfy` isLeft
 
+    it "recusa dois livros do mesmo dono com o mesmo id" $
+      decodeBooks (toBytes (file 1 [duneFields, ["title" .= T.pack "Outro"] `overriding` duneFields]))
+        `shouldSatisfy` isLeft
+
     for_ invalidFields $ \(reason, field) ->
       it ("recusa um livro com " <> reason) $
         decodeBooks (toBytes (file 1 [[field] `overriding` duneFields])) `shouldSatisfy` isLeft
