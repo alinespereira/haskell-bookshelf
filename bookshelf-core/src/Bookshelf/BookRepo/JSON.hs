@@ -12,8 +12,7 @@ import Bookshelf.BookRepo.JSON.Format (decodeBooks, encodeBooks)
 import Bookshelf.BookRepo.Store
 import Bookshelf.Id (UserId)
 import Control.Concurrent.MVar
-import Control.Exception (Exception, throwIO)
-import Control.Exception.Base (tryJust)
+import Control.Exception (Exception, throwIO, tryJust)
 import Control.Monad (guard)
 import Data.ByteString qualified as BS
 import Data.Map qualified as Map
@@ -71,10 +70,6 @@ loadStore path = do
 
 writeStore :: FilePath -> Store -> IO ()
 writeStore path store = do
-  result <- tryJust (guard . isDoesNotExistError) (BS.readFile path)
-  case result of
-    Left () -> BS.writeFile path (encodeBooks (storeToBooks store))
-    Right _ -> do
-      let tmp = path <> ".tmp"
-      _ <- BS.writeFile tmp (encodeBooks (storeToBooks store))
-      renameFile tmp path
+  let tmp = path <> ".tmp"
+  BS.writeFile tmp (encodeBooks (storeToBooks store))
+  renameFile tmp path
