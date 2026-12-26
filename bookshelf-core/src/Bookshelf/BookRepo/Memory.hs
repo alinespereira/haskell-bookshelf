@@ -4,14 +4,11 @@ module Bookshelf.BookRepo.Memory
   )
 where
 
-import Bookshelf.Book (Book, bookId)
 import Bookshelf.BookRepo
-import Bookshelf.Id (BookId, UserId)
+import Bookshelf.BookRepo.Store
+import Bookshelf.Id (UserId)
 import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
-import Data.Map (Map)
 import Data.Map qualified as Map
-
-type Store = Map UserId (Map BookId Book)
 
 -- | Cria um armazenamento vazio e devolve o repositório de cada usuário.
 --
@@ -25,24 +22,8 @@ newMemoryBookRepo = do
 memoryBookRepo :: IORef Store -> UserId -> BookRepo IO
 memoryBookRepo store userId =
   BookRepo
-    { findBook = \bookId -> memoryFindBook bookId userId <$> readIORef store
-    , listBooks = memoryListBooks userId <$> readIORef store
-    , saveBook = \book -> modifyIORef' store (memorySaveBook book userId)
-    , deleteBook = \bookId -> modifyIORef' store (memoryDeleteBook bookId userId)
+    { findBook = \bookId -> storeFindBook bookId userId <$> readIORef store
+    , listBooks = storeListBooks userId <$> readIORef store
+    , saveBook = \book -> modifyIORef' store (storeSaveBook book userId)
+    , deleteBook = \bookId -> modifyIORef' store (storeDeleteBook bookId userId)
     }
-
-memoryFindBook :: BookId -> UserId -> Store -> Maybe Book
-memoryFindBook bookId userId store =
-  Map.lookup bookId =<< Map.lookup userId store
-
-memoryListBooks :: UserId -> Store -> [Book]
-memoryListBooks userId store = maybe [] Map.elems $ Map.lookup userId store
-
-memorySaveBook :: Book -> UserId -> Store -> Store
-memorySaveBook book userId store =
-  case Map.lookup userId store of
-    Nothing -> Map.insert userId (Map.singleton (bookId book) book) store
-    Just userStore -> Map.insert userId (Map.insert (bookId book) book userStore) store
-
-memoryDeleteBook :: BookId -> UserId -> Store -> Store
-memoryDeleteBook bookId = Map.adjust (Map.delete bookId)

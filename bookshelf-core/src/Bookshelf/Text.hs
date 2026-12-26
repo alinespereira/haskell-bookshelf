@@ -1,13 +1,16 @@
 -- | Funções de texto comuns aos campos validados.
 module Bookshelf.Text
-  ( collapseSpaces
+  ( addPrefix
+  , collapseSpaces
   , compareIgnoringCase
   , normalizeNonEmpty
   , toSlug
+  , removePrefix
   )
 where
 
 import Data.Function (on)
+import Data.Maybe (fromMaybe)
 import Data.Text qualified as T
 
 -- | Remove os espaços das pontas e reduz os internos a um só.
@@ -26,3 +29,9 @@ normalizeNonEmpty emptyError normalize t
   | otherwise = Right t'
   where
     t' = normalize t
+
+removePrefix :: T.Text -> T.Text -> T.Text
+removePrefix prefix input = fromMaybe input (T.stripPrefix prefix input)
+
+addPrefix :: T.Text -> T.Text -> T.Text
+addPrefix prefix input = T.intercalate " " [prefix, input]
