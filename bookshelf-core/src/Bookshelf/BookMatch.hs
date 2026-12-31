@@ -16,6 +16,7 @@ import Data.Text qualified as T
 -- Pode ser só um pedaço do campo, mas tem que estar inteiro em um campo só. Uma
 -- busca vazia, ou só com espaços, encontra qualquer livro.
 matchesText :: T.Text -> BookData -> Bool
+-- TODO: implementar (depende de normalizeForComparison).
 matchesText = undefined
 
 -- | Os dois parecem ser o mesmo livro (veja "Possível duplicado" no
@@ -24,4 +25,5 @@ matchesText = undefined
 --
 -- O critério de coleção e número entra na etapa 3.
 isPossibleDuplicate :: BookData -> BookData -> Bool
+-- TODO: implementar (depende de normalizeForComparison).
 isPossibleDuplicate = undefined

@@ -41,6 +41,7 @@ newtype BookError
 -- Não checa duplicados: antes de criar, a interface chama
 -- 'findPossibleDuplicates'.
 createBook :: (Monad m) => Effects m -> (UserId -> BookRepo m) -> UserId -> BookData -> m Book
+-- TODO: implementar.
 createBook = undefined
 
 -- | Aplica a edição ao livro e devolve o livro editado. O id, o dono e a data
@@ -48,16 +49,19 @@ createBook = undefined
 --
 -- Também não checa duplicados.
 editBook :: (Monad m) => BookRepo m -> BookId -> BookPatch -> m (Either BookError Book)
+-- TODO: implementar (depende de applyPatch).
 editBook = undefined
 
 -- | Apaga o livro. Ao contrário de 'Bookshelf.BookRepo.deleteBook', avisa
 -- quando o livro não existe.
 removeBook :: (Monad m) => BookRepo m -> BookId -> m (Either BookError ())
+-- TODO: implementar.
 removeBook = undefined
 
 -- | Os livros que têm o texto no título ou em algum autor, em qualquer ordem
 -- (veja 'Bookshelf.BookMatch.matchesText').
 searchBooks :: (Monad m) => BookRepo m -> T.Text -> m [Book]
+-- TODO: implementar (depende de matchesText).
 searchBooks = undefined
 
 -- | Os livros do acervo que parecem ser o mesmo que o destes dados, em qualquer
@@ -67,4 +71,5 @@ searchBooks = undefined
 -- não aparecer como duplicado de si mesmo, e os dados já com a edição
 -- ('Bookshelf.BookPatch.applyPatch').
 findPossibleDuplicates :: (Monad m) => BookRepo m -> Maybe BookId -> BookData -> m [Book]
+-- TODO: implementar (depende de isPossibleDuplicate).
 findPossibleDuplicates = undefined
