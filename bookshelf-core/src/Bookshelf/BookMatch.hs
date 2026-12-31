@@ -49,4 +49,3 @@ isPossibleDuplicate bookData1 bookData2 = sameIsbn || (sameTitle && sharesAuthor
     sameTitle = normalizedTitle bookData1 == normalizedTitle bookData2
     sharesAuthor = any (`elem` authorsToList bookData2) (authorsToList bookData1)
     normalizedTitle = normalizeForComparison . titleToText . bookTitle
-    authorsToList = fmap authorToText . NE.toList . authorsToNonEmpty . bookAuthors
