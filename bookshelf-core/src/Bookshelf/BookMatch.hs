@@ -26,14 +26,16 @@ matchesText query bookData =
   matchesTitle query bookData || matchesAnyAuthor query bookData
 
 matchesTitle :: T.Text -> BookData -> Bool
-matchesTitle query (BookData {bookTitle = title}) = query' `T.isInfixOf` normalizeForComparison (titleToText title)
+matchesTitle query (BookData {bookTitle}) =
+  query' `T.isInfixOf` normalizeForComparison (titleToText bookTitle)
   where
     query' = normalizeForComparison query
 
 matchesAnyAuthor :: T.Text -> BookData -> Bool
-matchesAnyAuthor query (BookData {bookAuthors = authors}) = any (T.isInfixOf query' . normalizeForComparison) authors'
+matchesAnyAuthor query (BookData {bookAuthors}) =
+  any (T.isInfixOf query' . normalizeForComparison) authors'
   where
-    authors' = fmap authorToText . NE.toList . authorsToNonEmpty $ authors
+    authors' = fmap authorToText . NE.toList . authorsToNonEmpty $ bookAuthors
     query' = normalizeForComparison query
 
 -- | Os dois parecem ser o mesmo livro (veja "Possível duplicado" no
@@ -48,4 +50,5 @@ isPossibleDuplicate bookData1 bookData2 = sameIsbn || (sameTitle && sharesAuthor
     sameTitle = normalizedTitle bookData1 == normalizedTitle bookData2
     sharesAuthor = any (`elem` authorsToList bookData2) (authorsToList bookData1)
     normalizedTitle = normalizeForComparison . titleToText . bookTitle
-    authorsToList = fmap authorToText . NE.toList . authorsToNonEmpty . bookAuthors
+    authorsToList =
+      fmap (normalizeForComparison . authorToText) . NE.toList . authorsToNonEmpty . bookAuthors
