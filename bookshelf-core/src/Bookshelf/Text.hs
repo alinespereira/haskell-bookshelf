@@ -27,6 +27,7 @@ compareIgnoringCase = compare `on` T.toCaseFold
 -- caracteres em que 'Data.Char.isMark' é verdadeiro. Importe esse módulo com
 -- @qualified@: 'normalizeNonEmpty' já tem um argumento chamado @normalize@.
 normalizeForComparison :: T.Text -> T.Text
+-- TODO: implementar (matchesText e isPossibleDuplicate dependem desta).
 normalizeForComparison = undefined
 
 -- | Põe o texto em minúsculas e troca cada sequência de espaços e hifens por um
