@@ -24,7 +24,8 @@ compareIgnoringCase = compare `on` T.toCaseFold
 -- | A forma de um texto usada na busca e no critério de possível duplicado:
 -- textos que só diferem em maiúsculas, acentos ou espaços extras ficam iguais.
 normalizeForComparison :: T.Text -> T.Text
-normalizeForComparison = T.filter (not . isMark) . TN.normalize TN.NFKD
+normalizeForComparison =
+  collapseSpaces . T.filter (not . isMark) . TN.normalize TN.NFKD . T.toCaseFold
 
 -- | Põe o texto em minúsculas e troca cada sequência de espaços e hifens por um
 -- hífen só, sem hifens nas pontas. Os acentos ficam.
