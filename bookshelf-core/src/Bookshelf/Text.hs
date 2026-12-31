@@ -8,8 +8,10 @@ module Bookshelf.Text
   )
 where
 
+import Data.Char (isMark)
 import Data.Function (on)
 import Data.Text qualified as T
+import Data.Text.Normalize qualified as TN
 
 -- | Remove os espaços das pontas e reduz os internos a um só.
 collapseSpaces :: T.Text -> T.Text
@@ -27,7 +29,7 @@ compareIgnoringCase = compare `on` T.toCaseFold
 -- caracteres em que 'Data.Char.isMark' é verdadeiro. Importe esse módulo com
 -- @qualified@: 'normalizeNonEmpty' já tem um argumento chamado @normalize@.
 normalizeForComparison :: T.Text -> T.Text
-normalizeForComparison = undefined
+normalizeForComparison = T.filter (not . isMark) . TN.normalize TN.NFKD
 
 -- | Põe o texto em minúsculas e troca cada sequência de espaços e hifens por um
 -- hífen só, sem hifens nas pontas. Os acentos ficam.

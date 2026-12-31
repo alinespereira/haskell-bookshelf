@@ -57,4 +57,5 @@ emptyPatch =
 
 -- | Os dados do livro depois da edição.
 applyPatch :: BookPatch -> BookData -> BookData
+-- TODO: implementar, tratando cada campo de acordo com o seu Change.
 applyPatch = undefined
