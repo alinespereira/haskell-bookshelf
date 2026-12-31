@@ -42,10 +42,10 @@ matchesAnyAuthor query (BookData {bookAuthors = authors}) = any (T.isInfixOf que
 --
 -- O critério de coleção e número entra na etapa 3.
 isPossibleDuplicate :: BookData -> BookData -> Bool
--- TODO: implementar (depende de normalizeForComparison).
 isPossibleDuplicate bookData1 bookData2 = sameIsbn || (sameTitle && sharesAuthor)
   where
     sameIsbn = isJust (bookIsbn bookData1) && bookIsbn bookData1 == bookIsbn bookData2
     sameTitle = normalizedTitle bookData1 == normalizedTitle bookData2
     sharesAuthor = any (`elem` authorsToList bookData2) (authorsToList bookData1)
     normalizedTitle = normalizeForComparison . titleToText . bookTitle
+    authorsToList = fmap authorToText . NE.toList . authorsToNonEmpty . bookAuthors
