@@ -11,11 +11,11 @@ module Bookshelf.BookService
 where
 
 import Bookshelf.Book (Book (..), BookData)
-import Bookshelf.BookMatch (isPossibleDuplicate, matchesText)
+import Bookshelf.BookMatch (isPossibleDuplicate)
 import Bookshelf.BookPatch (BookPatch, applyPatch)
+import Bookshelf.BookQuery (BookQuery)
 import Bookshelf.BookRepo (BookRepo (deleteBook, findBook, listBooks, saveBook))
 import Bookshelf.Id (BookId (BookId), UserId)
-import Data.Text qualified as T
 import Data.Time (UTCTime)
 import Data.UUID.Types (UUID)
 
@@ -80,11 +80,11 @@ removeBook repo bookId = do
       deleteBook repo bookId
       pure $ Right ()
 
--- | Os livros que têm o texto no título ou em algum autor, em qualquer ordem
--- (veja 'Bookshelf.BookMatch.matchesText').
-searchBooks :: (Monad m) => BookRepo m -> T.Text -> m [Book]
-searchBooks repo query =
-  filter (\Book {bookData} -> matchesText query bookData) <$> listBooks repo
+-- | Os livros do usuário que passam pela busca e pelos filtros, na ordem que a
+-- consulta pede (veja "Bookshelf.BookQuery").
+searchBooks :: BookRepo m -> BookQuery -> m [Book]
+-- TODO: implementar. Quem executa a consulta é o repositório.
+searchBooks = undefined
 
 -- | Os livros do acervo que parecem ser o mesmo que o destes dados, em qualquer
 -- ordem (veja 'Bookshelf.BookMatch.isPossibleDuplicate').

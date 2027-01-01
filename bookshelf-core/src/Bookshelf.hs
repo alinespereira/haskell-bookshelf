@@ -5,6 +5,7 @@
 -- * "Bookshelf.Book": o livro e os seus dados. Cada campo validado tem o seu
 --   módulo, como "Bookshelf.Title", "Bookshelf.ISBN" e "Bookshelf.Tag".
 -- * "Bookshelf.BookService": as operações que as interfaces usam.
+-- * "Bookshelf.BookQuery": a busca, os filtros e a ordenação da lista.
 -- * "Bookshelf.BookRepo": o acesso aos livros guardados, com implementações em
 --   memória ("Bookshelf.BookRepo.Memory") e em arquivo JSON
 --   ("Bookshelf.BookRepo.JSON").

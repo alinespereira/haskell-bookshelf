@@ -15,6 +15,7 @@ module Bookshelf.Generators
   , genIsbn
   , genBookData
   , genBookPatch
+  , genBookQuery
   , genBook
   , genBookNotIn
   , genBooks
@@ -34,6 +35,7 @@ import Bookshelf.Author
 import Bookshelf.Authors
 import Bookshelf.Book
 import Bookshelf.BookPatch
+import Bookshelf.BookQuery
 import Bookshelf.ISBN
 import Bookshelf.Id
 import Bookshelf.Rating (Rating, mkRating)
@@ -155,6 +157,22 @@ genBookPatch = do
     <*> genChange (bookNotes new)
   where
     genChange value = elements [Keep, Replace value]
+
+-- | Uma consulta que costuma achar alguns destes livros: a busca e as tags, quando
+-- não estão vazias, vêm de um deles.
+genBookQuery :: [Book] -> Gen BookQuery
+genBookQuery books = do
+  text <- elements ("" : "" : map (titleToText . bookTitle . bookData) books)
+  statuses <- sublistOf [minBound .. maxBound]
+  tags <- elements (S.empty : S.empty : map (bookTags . bookData) books)
+  order <- BookOrder <$> elements [minBound .. maxBound] <*> elements [minBound .. maxBound]
+  pure
+    BookQuery
+      { queryText = text
+      , queryStatuses = S.fromList statuses
+      , queryTags = tags
+      , queryOrder = order
+      }
 
 genBook :: UserId -> Gen Book
 genBook owner = Book <$> genBookId <*> pure owner <*> genUtcTime <*> genBookData

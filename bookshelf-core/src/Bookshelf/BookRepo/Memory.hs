@@ -25,6 +25,7 @@ memoryBookRepo store userId =
   BookRepo
     { findBook = \bookId -> storeFindBook bookId userId <$> readIORef store
     , listBooks = storeListBooks userId <$> readIORef store
+    , queryBooks = \query -> storeQueryBooks query userId <$> readIORef store
     , saveBook = \book -> modifyIORef' store (storeSaveBook book userId)
     , deleteBook = \bookId -> modifyIORef' store (storeDeleteBook bookId userId)
     }

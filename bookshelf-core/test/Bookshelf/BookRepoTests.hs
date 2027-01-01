@@ -9,6 +9,7 @@ module Bookshelf.BookRepoTests
 where
 
 import Bookshelf.Book
+import Bookshelf.BookQuery
 import Bookshelf.BookRepo
 import Bookshelf.Generators
 import Bookshelf.Id
@@ -51,6 +52,18 @@ bookRepoTests withRepo = do
                 for_ (book : others) (saveBook repo)
                 saveBook repo edited
                 repo `shouldContainExactly` (edited : others)
+
+  describe "queryBooks" $
+    prop "devolve só os livros do usuário que passam pela consulta, na ordem pedida" $
+      forAll genTwoUsers $ \(user, other) ->
+        forAll (genBooks user) $ \books ->
+          forAll (genBooks other) $ \otherBooks ->
+            forAll (genBookQuery (books <> otherBooks)) $ \query ->
+              withRepo $ \repoFor -> do
+                for_ books (saveBook (repoFor user))
+                for_ otherBooks (saveBook (repoFor other))
+                found <- queryBooks (repoFor user) query
+                map show found `shouldBe` map show (applyQuery query books)
 
   describe "deleteBook" $ do
     prop "apaga só o livro com aquele id" $

@@ -5,6 +5,7 @@ module Bookshelf.BookRepo.Store
   , storeDeleteBook
   , storeFindBook
   , storeListBooks
+  , storeQueryBooks
   , storeSaveBook
   , storeToBooks
   , storeFromBooks
@@ -12,6 +13,7 @@ module Bookshelf.BookRepo.Store
 where
 
 import Bookshelf.Book (Book (bookId, bookOwner))
+import Bookshelf.BookQuery (BookQuery)
 import Bookshelf.Id (BookId, UserId)
 import Data.Map (Map)
 import Data.Map qualified as Map
@@ -27,6 +29,11 @@ storeFindBook bookId userId store =
 -- | Todos os livros do usuário, em ordem de id.
 storeListBooks :: UserId -> Store -> [Book]
 storeListBooks userId store = maybe [] Map.elems $ Map.lookup userId store
+
+-- | Os livros do usuário que passam pela consulta, na ordem que ela pede.
+storeQueryBooks :: BookQuery -> UserId -> Store -> [Book]
+-- TODO: implementar (depende de applyQuery).
+storeQueryBooks = undefined
 
 -- | Põe o livro no acervo do usuário, no lugar do que tiver o mesmo id. Usa o
 -- usuário recebido, sem conferir o 'bookOwner'.
