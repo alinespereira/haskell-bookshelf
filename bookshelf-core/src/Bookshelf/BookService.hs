@@ -1,6 +1,4 @@
--- FIX: erro de digitação na linha abaixo: "Ope ações" → "Operações".
-
--- | Ope ações sobre os livros de um usuário, usadas pelas interfaces.
+-- | Operações sobre os livros de um usuário, usadas pelas interfaces.
 module Bookshelf.BookService
   ( Effects (..)
   , BookError (..)
@@ -95,8 +93,6 @@ searchBooks repo query =
 -- não aparecer como duplicado de si mesmo, e os dados já com a edição
 -- ('Bookshelf.BookPatch.applyPatch').
 findPossibleDuplicates :: (Monad m) => BookRepo m -> Maybe BookId -> BookData -> m [Book]
--- FIX: a função já está implementada; apagar o TODO abaixo.
--- TODO: implementar (depende de isPossibleDuplicate).
 findPossibleDuplicates repo maybeBookId book =
   filter (\Book {bookData} -> isPossibleDuplicate bookData book)
     . filter (\Book {bookId} -> Just bookId /= maybeBookId)
