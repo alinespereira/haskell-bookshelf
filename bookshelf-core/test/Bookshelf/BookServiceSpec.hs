@@ -5,13 +5,13 @@ module Bookshelf.BookServiceSpec (spec) where
 import Bookshelf.Book
 import Bookshelf.BookMatch
 import Bookshelf.BookPatch
+import Bookshelf.BookQuery
 import Bookshelf.BookRepo
 import Bookshelf.BookRepo.Memory
 import Bookshelf.BookRepoTests (shouldContainExactly)
 import Bookshelf.BookService
 import Bookshelf.Generators
 import Bookshelf.Id
-import Bookshelf.Title
 import Data.Foldable (for_)
 import Data.IORef (IORef, atomicModifyIORef', newIORef)
 import Data.List (sortOn)
@@ -64,19 +64,13 @@ spec = do
         removeBook repo (bookId missing) `shouldReturn` Left (BookNotFound (bookId missing))
         repo `shouldContainExactly` others
 
-  describe "searchBooks" $ do
-    prop "devolve só os livros que têm o texto" $
-      forAll genBookAndOthers $ \(book, others) -> do
-        let query = titleToText (bookTitle (bookData book))
-        repo <- repoWith (bookOwner book) (book : others)
-        found <- searchBooks repo query
-        found `shouldBeBooks` filter (matchesText query . bookData) (book : others)
-
-    prop "devolve todos os livros se o texto é vazio" $
-      forAll genBookAndOthers $ \(book, others) -> do
-        repo <- repoWith (bookOwner book) (book : others)
-        found <- searchBooks repo ""
-        found `shouldBeBooks` (book : others)
+  describe "searchBooks" $
+    prop "devolve os livros da consulta, na ordem pedida" $
+      forAll genBookAndOthers $ \(book, others) ->
+        forAll (genBookQuery (book : others)) $ \query -> do
+          repo <- repoWith (bookOwner book) (book : others)
+          found <- searchBooks repo query
+          map show found `shouldBe` map show (applyQuery query (book : others))
 
   describe "findPossibleDuplicates" $ do
     prop "ao criar, devolve só os livros que parecem ser o mesmo" $

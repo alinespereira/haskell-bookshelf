@@ -50,6 +50,7 @@ jsonBookRepo path store userId =
   BookRepo
     { findBook = \bookId -> storeFindBook bookId userId <$> readMVar store
     , listBooks = storeListBooks userId <$> readMVar store
+    , queryBooks = \query -> storeQueryBooks query userId <$> readMVar store
     , saveBook = \book -> modifyMVar_ store (update (storeSaveBook book userId) path)
     , deleteBook = \bookId -> modifyMVar_ store (update (storeDeleteBook bookId userId) path)
     }
