@@ -1,4 +1,4 @@
--- | Operações sobre os livros de um usuário, usadas pelas interfaces.
+-- | Ope ações sobre os livros de um usuário, usadas pelas interfaces.
 module Bookshelf.BookService
   ( Effects (..)
   , BookError (..)
@@ -10,10 +10,11 @@ module Bookshelf.BookService
   )
 where
 
-import Bookshelf.Book (Book, BookData)
-import Bookshelf.BookPatch (BookPatch)
-import Bookshelf.BookRepo (BookRepo)
-import Bookshelf.Id (BookId, UserId)
+import Bookshelf.Book (Book (..), BookData)
+import Bookshelf.BookMatch (isPossibleDuplicate, matchesText)
+import Bookshelf.BookPatch (BookPatch, applyPatch)
+import Bookshelf.BookRepo (BookRepo (deleteBook, findBook, listBooks, saveBook))
+import Bookshelf.Id (BookId (BookId), UserId)
 import Data.Text qualified as T
 import Data.Time (UTCTime)
 import Data.UUID.Types (UUID)
@@ -41,28 +42,49 @@ newtype BookError
 -- Não checa duplicados: antes de criar, a interface chama
 -- 'findPossibleDuplicates'.
 createBook :: (Monad m) => Effects m -> (UserId -> BookRepo m) -> UserId -> BookData -> m Book
--- TODO: implementar.
-createBook = undefined
+createBook effects repo userId bookData = do
+  time <- currentTime effects
+  bookId <- generateUuid effects
+  let book =
+        Book
+          { bookId = BookId bookId
+          , bookOwner = userId
+          , bookCreatedAt = time
+          , bookData = bookData
+          }
+  saveBook (repo userId) book
+  pure book
 
 -- | Aplica a edição ao livro e devolve o livro editado. O id, o dono e a data
 -- de cadastro não mudam.
 --
 -- Também não checa duplicados.
 editBook :: (Monad m) => BookRepo m -> BookId -> BookPatch -> m (Either BookError Book)
--- TODO: implementar (depende de applyPatch).
-editBook = undefined
+editBook repo bookId patch = do
+  found <- findBook repo bookId
+  case found of
+    Nothing -> pure (Left (BookNotFound bookId))
+    Just book -> do
+      let edited = book {bookData = applyPatch patch (bookData book)}
+      saveBook repo edited
+      pure (Right edited)
 
 -- | Apaga o livro. Ao contrário de 'Bookshelf.BookRepo.deleteBook', avisa
 -- quando o livro não existe.
 removeBook :: (Monad m) => BookRepo m -> BookId -> m (Either BookError ())
--- TODO: implementar.
-removeBook = undefined
+removeBook repo bookId = do
+  found <- findBook repo bookId
+  case found of
+    Nothing -> pure (Left (BookNotFound bookId))
+    Just _ -> do
+      deleteBook repo bookId
+      pure $ Right ()
 
 -- | Os livros que têm o texto no título ou em algum autor, em qualquer ordem
 -- (veja 'Bookshelf.BookMatch.matchesText').
 searchBooks :: (Monad m) => BookRepo m -> T.Text -> m [Book]
--- TODO: implementar (depende de matchesText).
-searchBooks = undefined
+searchBooks repo query =
+  filter (\Book {bookData} -> matchesText query bookData) <$> listBooks repo
 
 -- | Os livros do acervo que parecem ser o mesmo que o destes dados, em qualquer
 -- ordem (veja 'Bookshelf.BookMatch.isPossibleDuplicate').
@@ -72,4 +94,7 @@ searchBooks = undefined
 -- ('Bookshelf.BookPatch.applyPatch').
 findPossibleDuplicates :: (Monad m) => BookRepo m -> Maybe BookId -> BookData -> m [Book]
 -- TODO: implementar (depende de isPossibleDuplicate).
-findPossibleDuplicates = undefined
+findPossibleDuplicates repo maybeBookId book =
+  filter (\Book {bookData} -> isPossibleDuplicate bookData book)
+    . filter (\Book {bookId} -> Just bookId /= maybeBookId)
+    <$> listBooks repo
