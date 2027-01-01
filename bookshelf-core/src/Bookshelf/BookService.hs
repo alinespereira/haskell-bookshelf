@@ -1,4 +1,5 @@
 -- FIX: erro de digitação na linha abaixo: "Ope ações" → "Operações".
+
 -- | Ope ações sobre os livros de um usuário, usadas pelas interfaces.
 module Bookshelf.BookService
   ( Effects (..)
