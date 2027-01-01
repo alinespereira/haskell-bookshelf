@@ -8,7 +8,7 @@ module Bookshelf.BookPatch
 where
 
 import Bookshelf.Authors (Authors)
-import Bookshelf.Book (BookData)
+import Bookshelf.Book
 import Bookshelf.ISBN (ISBN)
 import Bookshelf.Rating (Rating)
 import Bookshelf.ReadingStatus (ReadingStatus)
@@ -57,5 +57,18 @@ emptyPatch =
 
 -- | Os dados do livro depois da edição.
 applyPatch :: BookPatch -> BookData -> BookData
--- TODO: implementar, tratando cada campo de acordo com o seu Change.
-applyPatch = undefined
+applyPatch patch book =
+  book
+    { bookTitle = apply (patchTitle patch) (bookTitle book)
+    , bookAuthors = apply (patchAuthors patch) (bookAuthors book)
+    , bookIsbn = apply (patchIsbn patch) (bookIsbn book)
+    , bookYear = apply (patchYear patch) (bookYear book)
+    , bookTags = apply (patchTags patch) (bookTags book)
+    , bookReadingStatus = apply (patchReadingStatus patch) (bookReadingStatus book)
+    , bookRating = apply (patchRating patch) (bookRating book)
+    , bookNotes = apply (patchNotes patch) (bookNotes book)
+    }
+
+apply :: Change a -> a -> a
+apply Keep old = old
+apply (Replace new) _ = new

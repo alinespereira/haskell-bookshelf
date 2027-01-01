@@ -8,8 +8,10 @@ module Bookshelf.Text
   )
 where
 
+import Data.Char (isMark)
 import Data.Function (on)
 import Data.Text qualified as T
+import Data.Text.Normalize qualified as TN
 
 -- | Remove os espaços das pontas e reduz os internos a um só.
 collapseSpaces :: T.Text -> T.Text
@@ -21,14 +23,9 @@ compareIgnoringCase = compare `on` T.toCaseFold
 
 -- | A forma de um texto usada na busca e no critério de possível duplicado:
 -- textos que só diferem em maiúsculas, acentos ou espaços extras ficam iguais.
---
--- Para tirar os acentos, separe cada letra do seu acento com a normalização NFD
--- (@normalize NFD@, de "Data.Text.Normalize") e remova os acentos, que são os
--- caracteres em que 'Data.Char.isMark' é verdadeiro. Importe esse módulo com
--- @qualified@: 'normalizeNonEmpty' já tem um argumento chamado @normalize@.
 normalizeForComparison :: T.Text -> T.Text
--- TODO: implementar (matchesText e isPossibleDuplicate dependem desta).
-normalizeForComparison = undefined
+normalizeForComparison =
+  collapseSpaces . T.filter (not . isMark) . TN.normalize TN.NFKD . T.toCaseFold
 
 -- | Põe o texto em minúsculas e troca cada sequência de espaços e hifens por um
 -- hífen só, sem hifens nas pontas. Os acentos ficam.
